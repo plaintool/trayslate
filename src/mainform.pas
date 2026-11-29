@@ -60,6 +60,7 @@ uses
   StringsHelper,
   ClipboardHelper,
   OneShotHint,
+  DialogUtils,
   TextDropTarget,
   TranslateHistory;
 
@@ -5431,7 +5432,7 @@ begin
     SavedTimer := TimerAnimate.Enabled;
     TimerAnimate.Enabled := False;
     try
-      if not InputQueryLite(renterparameter, renter + ' ' + AName, Value) then
+      if not TDialogUtils.InputQueryLite(renterparameter, renter + ' ' + AName, Value) then
       begin
         ResultOk := False;
         Exit;
