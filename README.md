@@ -220,7 +220,7 @@ Several installer options are available on the releases page:
 | **Universal installer (EXE)** — universal installer for **x86 and x64**, supports installation **for the current user or for all users** | `trayslate‑any‑x86‑x64.exe` |
 | **User installer (MSI)** — installs the application **for the current user** | `trayslate‑x64.msi`<br>`trayslate‑x86.msi` |
 | **System installer (MSI)** — installs the application **for all users on the system** | `trayslate‑x64‑allusers.msi`<br>`trayslate‑x86‑allusers.msi` |
-| **Portable version** — saves its settings to `form_settings.json` if it is near the executable; otherwise, in the user directory | `trayslate‑x86‑x64‑portable.zip` |
+| **Portable version** — saves its settings to `form_settings.json` if it is near the executable; otherwise, in the user directory | `trayslate‑x64‑portable.zip`<br>`trayslate‑x86‑portable.zip` |
 
 > **Note:** Windows XP supports installation **only via MSI installers**. The EXE installer is **not compatible** with Windows XP.
 
