@@ -12,10 +12,15 @@ LAZBUILD_OPTS =
 
 # Dependency LPK packages to build first
 DEP_LPKS = \
+    libs/synapse/synapse.lpk \
     libs/darkmode/darkmode.lpk \
     libs/helpers/helpers.lpk \
-    libs/synapse/synapse.lpk \
-    libs/toolkit/toolkit.lpk
+    libs/toolkit/toolkit.lpk \
+    libs/netkit/netkit.lpk \
+    libs/translator/translator.lpk \
+    libs/richmemo/richmemo.lpk \
+    libs/richkit/richkit.lpk \
+    libs/designkit/designkit.lpk
 
 # Default target: get submodules, build dependencies then the project
 all: submodules deps

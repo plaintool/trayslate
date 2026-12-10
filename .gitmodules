@@ -34,3 +34,7 @@
 	path = libs/translator
 	url = https://github.com/plainlib/translator.git
 	branch = main
+[submodule "libs/netkit"]
+	path = libs/netkit
+	url = https://github.com/plainlib/netkit.git
+	branch = main
