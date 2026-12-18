@@ -6441,12 +6441,12 @@ begin
           WaitHint := TOneShotTooltip.Create(Self);
           try
             WaitHint.ShowHintText(SelectedText, MousePos.X + 15, MousePos.Y + 15,
-              512, 0, 0, clBtnFace);
+              512, 0, 0, clBtnFace, nil, FontPopup);
             TranslatedText := TranslateThread(Translate, SelectedText);
             // Result hint auto-frees itself on hide, shown at the source coordinates
             if Trim(TranslatedText) <> string.Empty then
               TOneShotTooltip.Show(TranslatedText, 512, clWindow, 0,
-                MousePos.X + 15, MousePos.Y + 15);
+                MousePos.X + 15, MousePos.Y + 15, 0, FontPopup);
           finally
             WaitHint.Hide;
             WaitHint.Free;
