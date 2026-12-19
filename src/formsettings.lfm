@@ -328,6 +328,7 @@ object formSettingsTrayslate: TformSettingsTrayslate
               'Show Balloon Translation'
               'Show Popup Translation'
               'Show Main Window'
+              'Show Tooltip Translation'
             )
             Style = csDropDownList
             TabOrder = 2
