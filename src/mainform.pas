@@ -462,6 +462,8 @@ type
     FPopupOpen: boolean;
     FHint: TOneShotHint;
     FFontPopup: TFont;
+    FMouseModeTranslation: boolean;
+    FMouseModeDetectedHint: boolean;
     FUnapplyCtrl: boolean;
     FUnapplyShift: boolean;
     FUnapplyInsert: boolean;
@@ -870,6 +872,8 @@ begin
   FSplitRatio := 0.5;
   FOCRActive := False;
   FPopupOpen := False;
+  FMouseModeTranslation := False;
+  FMouseModeDetectedHint := False;
   FUnapplyCtrl := False;
   FUnapplyShift := False;
   FUnapplyInsert := False;
@@ -1028,7 +1032,7 @@ begin
   FMouseHook.EditFieldOnly := True;
 
   // Keyboard hooks
-  FKeyHook:=TGlobalKeyboardHook.Create;
+  FKeyHook := TGlobalKeyboardHook.Create;
   FKeyHook.OnKeyEvent := @OnKeyboardEvent;
 
   // Global hotkeys
@@ -1320,7 +1324,7 @@ begin
       end;
     end;
 
-    if (HotKeyToExecute = 0) and HotKeyData.Double then
+    if (HotKeyToExecute = 0) and HotKeyData.double then
     begin
       FHotKeyPending := True;
       FHotKeyPendingId := TheMessage.WParam;
@@ -1344,190 +1348,190 @@ begin
 
   case AHotKeyId of
 
-  // HotKeys Common
-  HOTKEY_APP:
-  try
-    if Showing then Hide
+    // HotKeys Common
+    HOTKEY_APP:
+    try
+      if Showing then Hide
+      else
+        Show;
+      BringToFront;
+      FTopMost := True;
+    finally
+      // Release modifiers used in the "App" hotkey (e.g. Ctrl+Shift+A)
+      ReleaseHotKeyModifiers(FHotKeyApp);
+    end;
+
+    HOTKEY_TRANS_SWAP:
+    try
+      aSwap.Execute;
+      ShowCustomHint(TrayIcon.Hint);
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransSwap);
+    end;
+
+    HOTKEY_TRANS_FROM_CLIPBOARD:
+    try
+      TranslateFromClipboard;
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransFromClipboard);
+    end;
+
+    HOTKEY_TRANS_CLIPBOARD:
+    try
+      TranslateClipboard;
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransClipboard);
+    end;
+
+    HOTKEY_TRANS_CLIPBOARD_POPUP:
+    try
+      TranslateClipboardPopup(True);
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransClipboardPopup);
+    end;
+
+    HOTKEY_TRANS_FROM_CONTROL:
+    try
+      Application.QueueAsyncCall(@TranslateFromControl, 0);
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransFromControl);
+    end;
+
+    HOTKEY_TRANS_CONTROL:
+    try
+      Application.QueueAsyncCall(@TranslateControl, 0);
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransControl);
+    end;
+
+    HOTKEY_TRANS_CONTROL_POPUP:
+    try
+      Application.QueueAsyncCall(@TranslateFromControlPopup, 0);
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransControlPopup);
+    end;
+
+    HOTKEY_TRANS_OCR:
+    try
+      TranslateFromScreenArea;
+    finally
+      ReleaseHotKeyModifiers(FHotKeyTransOCR);
+    end;
+
+    // HotKeys Fast Settings
+    HOTKEY_FAST_ALLOW_HOTKEYS:
+    try
+      aFastAllowHotKeys.Execute;
+      ShowCustomHint(rfastallowhotkeys + ' - ' + iif(aFastAllowHotKeys.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAllowHotKeys);
+    end;
+
+    HOTKEY_FAST_ENABLE_MOUSEMODE:
+    try
+      aFastEnableMouseMode.Execute;
+      ShowCustomHint(rfastenablemousemode + ' - ' + iif(aFastEnableMouseMode.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastEnableMouseMode);
+    end;
+
+    HOTKEY_FAST_MOUSEMODE_CTRL:
+    try
+      aFastMouseModeCtrl.Execute;
+      ShowCustomHint(rfastmousemodectrl + ' - ' + iif(aFastMouseModeCtrl.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastMouseModeCtrl);
+    end;
+
+    HOTKEY_FAST_AUTO_SWAP:
+    try
+      aFastAutoSwap.Execute;
+      ShowCustomHint(rfastautoswap + ' - ' + iif(aFastAutoSwap.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAutoSwap);
+    end;
+
+    HOTKEY_FAST_AUTO_ADD_LANG_PAIRS:
+    try
+      aFastAutoAddLangPairs.Execute;
+      ShowCustomHint(rfastautoaddlangpairs + ' - ' + iif(aFastAutoAddLangPairs.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAutoAddLangPairs);
+    end;
+
+    HOTKEY_FAST_REAL_TIME:
+    try
+      aFastRealTime.Execute;
+      ShowCustomHint(rfastrealtime + ' - ' + iif(aFastRealTime.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastRealTime);
+    end;
+
+    HOTKEY_FAST_AUTO_COPY:
+    try
+      aFastAutoCopy.Execute;
+      ShowCustomHint(rfastautocopy + ' - ' + iif(aFastAutoCopy.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAutoCopy);
+    end;
+
+    HOTKEY_FAST_VERTICAL_SPLIT:
+    try
+      aFastVerticalSplit.Execute;
+      ShowCustomHint(rfastverticalsplit + ' - ' + iif(aFastVerticalSplit.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastVerticalSplit);
+    end;
+
+    HOTKEY_FAST_AUTO_HEIGHT:
+    try
+      aFastAutoHeight.Execute;
+      ShowCustomHint(rfastautoheight + ' - ' + iif(aFastAutoHeight.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAutoHeight);
+    end;
+
+    HOTKEY_FAST_HIDE_CONTROLS:
+    try
+      aFastAutoHidePopup.Execute;
+      ShowCustomHint(rfastautohidepopup + ' - ' + iif(aFastAutoHidePopup.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastAutoHide);
+    end;
+
+    HOTKEY_FAST_SPELL_CHECK:
+    try
+      aFastSpellCheck.Execute;
+      ShowCustomHint(rfastspellcheck + ' - ' + iif(aFastSpellCheck.Checked, ron, roff));
+    finally
+      ReleaseHotKeyModifiers(FHotKeyFastSpellCheck);
+    end;
+
     else
-      Show;
-    BringToFront;
-    FTopMost := True;
-  finally
-    // Release modifiers used in the "App" hotkey (e.g. Ctrl+Shift+A)
-    ReleaseHotKeyModifiers(FHotKeyApp);
-  end;
+      if (AHotKeyId >= HOTKEY_RECENT1) and (AHotKeyId <= HOTKEY_RECENT9) then
+      begin
+        LangIndex := AHotKeyId - 11;
 
-  HOTKEY_TRANS_SWAP:
-  try
-    aSwap.Execute;
-    ShowCustomHint(TrayIcon.Hint);
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransSwap);
-  end;
-
-  HOTKEY_TRANS_FROM_CLIPBOARD:
-  try
-    TranslateFromClipboard;
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransFromClipboard);
-  end;
-
-  HOTKEY_TRANS_CLIPBOARD:
-  try
-    TranslateClipboard;
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransClipboard);
-  end;
-
-  HOTKEY_TRANS_CLIPBOARD_POPUP:
-  try
-    TranslateClipboardPopup(True);
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransClipboardPopup);
-  end;
-
-  HOTKEY_TRANS_FROM_CONTROL:
-  try
-    Application.QueueAsyncCall(@TranslateFromControl, 0);
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransFromControl);
-  end;
-
-  HOTKEY_TRANS_CONTROL:
-  try
-    Application.QueueAsyncCall(@TranslateControl, 0);
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransControl);
-  end;
-
-  HOTKEY_TRANS_CONTROL_POPUP:
-  try
-    Application.QueueAsyncCall(@TranslateFromControlPopup, 0);
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransControlPopup);
-  end;
-
-  HOTKEY_TRANS_OCR:
-  try
-     TranslateFromScreenArea;
-  finally
-    ReleaseHotKeyModifiers(FHotKeyTransOCR);
-  end;
-
-  // HotKeys Fast Settings
-  HOTKEY_FAST_ALLOW_HOTKEYS:
-  try
-    aFastAllowHotKeys.Execute;
-    ShowCustomHint(rfastallowhotkeys + ' - '+ iif(aFastAllowHotKeys.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAllowHotKeys);
-  end;
-
-  HOTKEY_FAST_ENABLE_MOUSEMODE:
-  try
-    aFastEnableMouseMode.Execute;
-    ShowCustomHint(rfastenablemousemode + ' - '+ iif(aFastEnableMouseMode.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastEnableMouseMode);
-  end;
-
-  HOTKEY_FAST_MOUSEMODE_CTRL:
-  try
-    aFastMouseModeCtrl.Execute;
-    ShowCustomHint(rfastmousemodectrl + ' - '+ iif(aFastMouseModeCtrl.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastMouseModeCtrl);
-  end;
-
-  HOTKEY_FAST_AUTO_SWAP:
-  try
-    aFastAutoSwap.Execute;
-    ShowCustomHint(rfastautoswap + ' - '+ iif(aFastAutoSwap.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAutoSwap);
-  end;
-
-  HOTKEY_FAST_AUTO_ADD_LANG_PAIRS:
-  try
-    aFastAutoAddLangPairs.Execute;
-    ShowCustomHint(rfastautoaddlangpairs + ' - '+ iif(aFastAutoAddLangPairs.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAutoAddLangPairs);
-  end;
-
-  HOTKEY_FAST_REAL_TIME:
-  try
-    aFastRealTime.Execute;
-    ShowCustomHint(rfastrealtime + ' - '+ iif(aFastRealTime.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastRealTime);
-  end;
-
-  HOTKEY_FAST_AUTO_COPY:
-  try
-    aFastAutoCopy.Execute;
-    ShowCustomHint(rfastautocopy + ' - '+ iif(aFastAutoCopy.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAutoCopy);
-  end;
-
-  HOTKEY_FAST_VERTICAL_SPLIT:
-  try
-    aFastVerticalSplit.Execute;
-    ShowCustomHint(rfastverticalsplit + ' - '+ iif(aFastVerticalSplit.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastVerticalSplit);
-  end;
-
-  HOTKEY_FAST_AUTO_HEIGHT:
-  try
-    aFastAutoHeight.Execute;
-    ShowCustomHint(rfastautoheight + ' - '+ iif(aFastAutoHeight.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAutoHeight);
-  end;
-
-  HOTKEY_FAST_HIDE_CONTROLS:
-  try
-    aFastAutoHidePopup.Execute;
-    ShowCustomHint(rfastautohidepopup + ' - '+ iif(aFastAutoHidePopup.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastAutoHide);
-  end;
-
-  HOTKEY_FAST_SPELL_CHECK:
-  try
-    aFastSpellCheck.Execute;
-    ShowCustomHint(rfastspellcheck + ' - '+ iif(aFastSpellCheck.Checked, ron, roff));
-  finally
-    ReleaseHotKeyModifiers(FHotKeyFastSpellCheck);
-  end;
-
-  else
-    if (AHotKeyId >= HOTKEY_RECENT1) and (AHotKeyId <= HOTKEY_RECENT9) then
-    begin
-      LangIndex := AHotKeyId - 11;
-
-      if (LangIndex >= 0) and (LangIndex < MenuLangPairs.Count) then
-      try
-        SelectPairConfig(MenuLangPairs.Items[LangIndex].Tag, Showing and TopMost);
-        ShowCustomHint(TrayIcon.Hint);
-      finally
-        // Release modifiers for the specific recent pair hotkey that was pressed
-        case AHotKeyId of
-          HOTKEY_RECENT1: ReleaseHotKeyModifiers(FHotKeyRecent1);
-          HOTKEY_RECENT2: ReleaseHotKeyModifiers(FHotKeyRecent2);
-          HOTKEY_RECENT3: ReleaseHotKeyModifiers(FHotKeyRecent3);
-          HOTKEY_RECENT4: ReleaseHotKeyModifiers(FHotKeyRecent4);
-          HOTKEY_RECENT5: ReleaseHotKeyModifiers(FHotKeyRecent5);
-          HOTKEY_RECENT6: ReleaseHotKeyModifiers(FHotKeyRecent6);
-          HOTKEY_RECENT7: ReleaseHotKeyModifiers(FHotKeyRecent7);
-          HOTKEY_RECENT8: ReleaseHotKeyModifiers(FHotKeyRecent8);
-          HOTKEY_RECENT9: ReleaseHotKeyModifiers(FHotKeyRecent9);
+        if (LangIndex >= 0) and (LangIndex < MenuLangPairs.Count) then
+        try
+          SelectPairConfig(MenuLangPairs.Items[LangIndex].Tag, Showing and TopMost);
+          ShowCustomHint(TrayIcon.Hint);
+        finally
+          // Release modifiers for the specific recent pair hotkey that was pressed
+          case AHotKeyId of
+            HOTKEY_RECENT1: ReleaseHotKeyModifiers(FHotKeyRecent1);
+            HOTKEY_RECENT2: ReleaseHotKeyModifiers(FHotKeyRecent2);
+            HOTKEY_RECENT3: ReleaseHotKeyModifiers(FHotKeyRecent3);
+            HOTKEY_RECENT4: ReleaseHotKeyModifiers(FHotKeyRecent4);
+            HOTKEY_RECENT5: ReleaseHotKeyModifiers(FHotKeyRecent5);
+            HOTKEY_RECENT6: ReleaseHotKeyModifiers(FHotKeyRecent6);
+            HOTKEY_RECENT7: ReleaseHotKeyModifiers(FHotKeyRecent7);
+            HOTKEY_RECENT8: ReleaseHotKeyModifiers(FHotKeyRecent8);
+            HOTKEY_RECENT9: ReleaseHotKeyModifiers(FHotKeyRecent9);
+          end;
         end;
       end;
-    end;
-end;
+  end;
 
 end;
 
@@ -1537,7 +1541,7 @@ procedure TformTrayslate.OnAppInstanceMessage(Sender: TObject; const AMessage: s
 begin
   if Application.Terminated or not Self.Enabled then
   begin
-     if FFormSettingsLoaded then
+    if FFormSettingsLoaded then
       SaveFormSettings(Self);
     TOS.ForceRestartApp;
     Exit;
@@ -1621,8 +1625,8 @@ begin
           HotKeyId := FindDoubleHotKeyId(ComboMod, ComboKey);
           if HotKeyId <> 0 then
           begin
-            if (FLastComboKey = ComboKey) and (FLastComboMod = ComboMod) and
-              (Tick - FLastComboTime <= HOTKEY_DBL_INTERVAL) then
+            if (FLastComboKey = ComboKey) and (FLastComboMod = ComboMod) and (Tick - FLastComboTime <=
+              HOTKEY_DBL_INTERVAL) then
             begin
               ExecuteHotKeyById(HotKeyId);
               FLastComboKey := 0;
@@ -1825,7 +1829,7 @@ procedure TformTrayslate.RegisterHotKeys;
   begin
     // Double hotkeys are handled by the keyboard hook. Registering them here
     // would block the single press system-wide even in plain text editors
-    if (AHK.Key <> 0) and not AHK.Double then
+    if (AHK.Key <> 0) and not AHK.double then
       RegisterHotKey(Handle, AHotKeyId, AHK.Modifiers, AHK.Key);
   end;
 
@@ -1961,7 +1965,7 @@ begin
   for i := Low(HotKeyIdList) to High(HotKeyIdList) do
   begin
     HK := GetHotKeyDataById(HotKeyIdList[i]);
-    if HK.Double and (HK.Key = AKey) and (HK.Modifiers = AMod) then
+    if HK.double and (HK.Key = AKey) and (HK.Modifiers = AMod) then
       Exit(HotKeyIdList[i]);
   end;
   Result := 0;
@@ -1972,7 +1976,7 @@ var
   i: integer;
 begin
   for i := Low(HotKeyIdList) to High(HotKeyIdList) do
-    if GetHotKeyDataById(HotKeyIdList[i]).Double then
+    if GetHotKeyDataById(HotKeyIdList[i]).double then
       Exit(True);
   Result := False;
 end;
@@ -3570,7 +3574,13 @@ begin
       HintText += sLineBreak + ConfigTitles.Values[FConfigFile];
 
     if HintText <> string.Empty then
+    begin
+      // Remember that mouse mode already displayed the detected language
+      if FMouseModeTranslation then
+        FMouseModeDetectedHint := True;
+
       ShowCustomHint(HintText);
+    end;
   end;
 end;
 
@@ -5762,7 +5772,8 @@ begin
 
   UpdatePopupState;
 
-  if not Visible and (not Assigned(formPopupTrayslate) or not formPopupTrayslate.Visible) then
+  // Do not show the default tray hint during mouse translation
+  if not FMouseModeTranslation and not Visible and (not Assigned(formPopupTrayslate) or not formPopupTrayslate.Visible) then
     ShowCustomHint(TrayIcon.Hint);
 
   FormGrip.Visible := not MemoTarget.VertScrollBar.IsScrollBarVisible;
@@ -6406,7 +6417,15 @@ begin
 
         mmShowBalloonTranslation:
         begin
-          TranslatedText := TranslateThread(Translate, SelectedText);
+          FMouseModeTranslation := True;
+          FMouseModeDetectedHint := False;
+          try
+            TranslatedText := TranslateThread(Translate, SelectedText);
+          finally
+            FMouseModeTranslation := False;
+            FMouseModeDetectedHint := False;
+          end;
+
           if Trim(TranslatedText) <> string.Empty then
           begin
             TrayIcon.BalloonTitle := TrayIcon.Hint;
@@ -6442,7 +6461,15 @@ begin
           try
             WaitHint.ShowHintText(SelectedText, MousePos.X + 15, MousePos.Y + 15,
               512, 0, 0, clBtnFace, nil, FontPopup);
-            TranslatedText := TranslateThread(Translate, SelectedText);
+            FMouseModeTranslation := True;
+            FMouseModeDetectedHint := False;
+            try
+              TranslatedText := TranslateThread(Translate, SelectedText);
+            finally
+              FMouseModeTranslation := False;
+              FMouseModeDetectedHint := False;
+            end;
+
             // Result hint auto-frees itself on hide, shown at the source coordinates
             if Trim(TranslatedText) <> string.Empty then
               TOneShotTooltip.Show(TranslatedText, 512, clWindow, 0,
