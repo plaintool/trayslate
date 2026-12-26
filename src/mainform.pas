@@ -947,13 +947,6 @@ begin
   // Load form settings
   FFormSettingsLoaded := LoadFormSettings(Self, FFirstRun);
 
-  // Invert color if mode chanded
-  if FLastDarkMode <> TDarkUtils.IsDarkMode then
-  begin
-    Font.Color := InvertColor(Font.Color);
-    FontPopup.Color := InvertColor(FontPopup.Color);
-  end;
-
   // RichMemo Setup
   UpdateMemoState(MemoSource);
   UpdateMemoState(MemoTarget);
@@ -972,6 +965,13 @@ begin
   begin
     MemoSource.SelStart := Length(MemoSource.Text);
     MemoSource.SelLength := 0;
+  end;
+
+  // Invert color if mode chanded
+  if not FFirstRun and (FLastDarkMode <> TDarkUtils.IsDarkMode) then
+  begin
+    Font.Color := InvertColor(Font.Color);
+    FontPopup.Color := InvertColor(FontPopup.Color);
   end;
 
   // Components config after load settings
