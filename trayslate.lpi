@@ -56,7 +56,8 @@
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
       <MinorVersionNr Value="7"/>
-      <StringTable CompanyName="plaintool" FileDescription="Trayslate" LegalCopyright="Alexander Tverskoy" ProductName="Trayslate" ProductVersion="1.7.0"/>
+      <RevisionNr Value="1"/>
+      <StringTable CompanyName="plaintool" FileDescription="Trayslate" LegalCopyright="Alexander Tverskoy" ProductName="Trayslate" ProductVersion="1.7.1"/>
     </VersionInfo>
     <BuildModes>
       <Item Name="Debug" Default="True"/>
