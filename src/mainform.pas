@@ -1528,6 +1528,8 @@ begin
             HOTKEY_RECENT7: ReleaseHotKeyModifiers(FHotKeyRecent7);
             HOTKEY_RECENT8: ReleaseHotKeyModifiers(FHotKeyRecent8);
             HOTKEY_RECENT9: ReleaseHotKeyModifiers(FHotKeyRecent9);
+            else
+              ;
           end;
         end;
       end;
@@ -1939,6 +1941,8 @@ begin
     HOTKEY_RECENT7: Result := FHotKeyRecent7;
     HOTKEY_RECENT8: Result := FHotKeyRecent8;
     HOTKEY_RECENT9: Result := FHotKeyRecent9;
+    else
+      ;
   end;
 end;
 
@@ -4127,6 +4131,7 @@ begin
   if Assigned(FFontPopup) then
     FreeAndNil(FFontPopup);
   FFontPopup := TFont.Create;
+  FFontPopup.Assign(Font);
   FIconTwoLang := True;
   FIconCircular := False;
   FMaxLangPairs := 10;
@@ -6479,6 +6484,8 @@ begin
             WaitHint.Free;
           end;
         end;
+        else
+          ;
       end;
     end
     else
